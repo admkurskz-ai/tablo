@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Fly Exchange — Курсы валют</title>
+  <style>
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+      text-shadow: 0 0 5px #0f0;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .currency-card {
+      border: 1px solid #0f0;
+      padding: 10px;
+      background: #000;
+      color: #0f0;
+    }
+    .currency-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1em;
+      margin-bottom: 8px;
+    }
+    .flag {
+      width: 32px;
+      height: 24px;
+    }
+    .rates {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+      font-weight: bold;
+    }
+    input[type="number"] {
+      background: #000;
+      border: 1px solid #0f0;
+      color: #0f0;
+      font-family: inherit;
+      font-size: 1em;
+      width: 100px;
+      text-align: right;
+      font-weight: bold;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <h1>💱 Fly Exchange</h1>
+  <h2>г. Шымкент, проспект Таукехана 60</h2>
+
+  <form id="currencyForm">
+    <div class="grid-container" id="currencyGrid"></div>
+  </form>
+
+  <div class="footer" id="updated">📅 Обновлено: —</div>
+
+  <script>
+    const currencies = [
+      { code: "USD", name: "Доллар США", flag: "us" },
+      { code: "EUR", name: "Евро", flag: "eu" },
+      { code: "RUB", name: "Рубль", flag: "ru" },
+      { code: "CNY", name: "Юань", flag: "cn" },
+      { code: "AED", name: "Дирхам ОАЭ", flag: "ae" },
+      { code: "KRW", name: "Вона Корея", flag: "kr" },
+      { code: "SAR", name: "Риял Саудовский", flag: "sa" },
+      { code: "PLN", name: "Злотый Польша", flag: "pl" },
+      { code: "GEL", name: "Лари Грузия", flag: "ge" },
+      { code: "CHF", name: "Франк Швейцария", flag: "ch" },
+      { code: "KGS", name: "Сом Кыргызстан", flag: "kg" },
+      { code: "UZS", name: "Сум Узбекистан", flag: "uz" },
+      { code: "TRY", name: "Лира Турция", flag: "tr" },
+      { code: "CAD", name: "Канадский доллар", flag: "ca" },
+      { code: "THB", name: "Бат Таиланд", flag: "th" },
+      { code: "JPN", name: "Йена Япония", flag: "jp" },
+      { code: "MAL", name: "Ринггит Малайзия", flag: "my" },
+      { code: "HKD", name: "Доллар Гонконг", flag: "hk" },
+      { code: "SUI", name: "Франк Швейцария", flag: "ch" },
+      { code: "KUW", name: "Динар Кувейт", flag: "kw" },
+      { code: "AZN", name: "Манат Азербайджан", flag: "az" },
+      { code: "ILS", name: "Шекель Израиль", flag: "il" },
+      { code: "EGP", name: "Фунт Египет", flag: "eg" },
+      { code: "INR", name: "Рупия Индия", flag: "in" }
+    ];
+
+    function loadRates() {
+      const stored = localStorage.getItem("exchangeRates");
+      return stored ? JSON.parse(stored) : {};
+    }
+
+    function saveRates(data) {
+      localStorage.setItem("exchangeRates", JSON.stringify(data));
+    }
+
+    function renderCurrencies() {
+      const container = document.getElementById("currencyGrid");
+      const saved = loadRates();
+      container.innerHTML = "";
+
+      currencies.forEach(curr => {
+        const card = document.createElement("div");
+        card.className = "currency-card";
+        const buyKey = curr.code + "_buy";
+        const sellKey = curr.code + "_sell";
+        const buyVal = saved[buyKey] || "0.00";
+        const sellVal = saved[sellKey] || "0.00";
+
+        card.innerHTML = `
+          <div class="currency-header">
+            <img class="flag" src="https://flagcdn.com/32x24/${curr.flag}.png" alt="${curr.code}">
+            ${curr.code} — ${curr.name}
+          </div>
+          <div class="rates">
+            <label>Покупка:</label>
+            <input type="number" name="${buyKey}" step="any" value="${buyVal}">
+          </div>
+          <div class="rates">
+            <label>Продажа:</label>
+            <input type="number" name="${sellKey}" step="any" value="${sellVal}">
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const form = document.getElementById("currencyForm");
+      form.addEventListener("input", () => {
+        const data = {};
+        const inputs = form.querySelectorAll("input[type=number]");
+        inputs.forEach(input => {
+          data[input.name] = input.value;
+        });
+        saveRates(data);
+        document.getElementById("updated").textContent =
+          "📅 Обновлено: " + new Date().toLocaleString("ru-RU");
+      });
+
+      document.getElementById("updated").textContent =
+        "📅 Обновлено: " + new Date().toLocaleString("ru-RU");
+    }
+
+    window.onload = renderCurrencies;
+  </script>
+</body>
+</html>
